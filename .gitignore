@@ -1,0 +1,6 @@
+# Local scan output (repo-root only; must NOT match skills/claude-level/ source)
+/claude-level/
+_preview*
+*.pyc
+__pycache__/
+.DS_Store

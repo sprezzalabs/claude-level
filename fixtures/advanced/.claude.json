@@ -1,0 +1,189 @@
+{
+  "claudeCodeFirstTokenDate": "2026-01-10T10:00:00Z",
+  "claudeAiMcpEverConnected": [
+    "drive",
+    "gmail",
+    "cal",
+    "slack",
+    "tldraw"
+  ],
+  "skillUsage": {
+    "s00": {
+      "count": 2
+    },
+    "s01": {
+      "count": 3
+    },
+    "s02": {
+      "count": 4
+    },
+    "s03": {
+      "count": 5
+    },
+    "s04": {
+      "count": 6
+    },
+    "s05": {
+      "count": 7
+    },
+    "s06": {
+      "count": 8
+    },
+    "s07": {
+      "count": 9
+    },
+    "s08": {
+      "count": 2
+    },
+    "s09": {
+      "count": 3
+    },
+    "s10": {
+      "count": 4
+    },
+    "s11": {
+      "count": 5
+    },
+    "s12": {
+      "count": 6
+    },
+    "s13": {
+      "count": 7
+    },
+    "s14": {
+      "count": 8
+    },
+    "s15": {
+      "count": 9
+    },
+    "s16": {
+      "count": 2
+    },
+    "s17": {
+      "count": 3
+    },
+    "s18": {
+      "count": 4
+    },
+    "s19": {
+      "count": 5
+    },
+    "s20": {
+      "count": 6
+    },
+    "s21": {
+      "count": 7
+    },
+    "s22": {
+      "count": 8
+    },
+    "s23": {
+      "count": 9
+    },
+    "s24": {
+      "count": 2
+    },
+    "s25": {
+      "count": 3
+    },
+    "s26": {
+      "count": 4
+    },
+    "s27": {
+      "count": 5
+    },
+    "s28": {
+      "count": 6
+    },
+    "s29": {
+      "count": 7
+    },
+    "s30": {
+      "count": 8
+    },
+    "s31": {
+      "count": 9
+    },
+    "s32": {
+      "count": 2
+    },
+    "s33": {
+      "count": 3
+    },
+    "s34": {
+      "count": 4
+    },
+    "s35": {
+      "count": 5
+    },
+    "s36": {
+      "count": 6
+    },
+    "s37": {
+      "count": 7
+    },
+    "s38": {
+      "count": 8
+    },
+    "s39": {
+      "count": 9
+    },
+    "s40": {
+      "count": 2
+    },
+    "s41": {
+      "count": 3
+    },
+    "s42": {
+      "count": 4
+    },
+    "s43": {
+      "count": 5
+    },
+    "s44": {
+      "count": 6
+    },
+    "s45": {
+      "count": 7
+    },
+    "s46": {
+      "count": 8
+    },
+    "s47": {
+      "count": 9
+    },
+    "s48": {
+      "count": 2
+    },
+    "s49": {
+      "count": 3
+    }
+  },
+  "pluginUsage": {
+    "pl0": 1,
+    "pl1": 1,
+    "pl2": 1,
+    "pl3": 1,
+    "pl4": 1,
+    "pl5": 1,
+    "pl6": 1,
+    "pl7": 1,
+    "pl8": 1
+  },
+  "mcpServers": {
+    "srv1": {},
+    "srv2": {}
+  },
+  "projects": {
+    "/a": {
+      "mcpServers": {
+        "srv3": {}
+      }
+    },
+    "/b": {
+      "enabledMcpjsonServers": [
+        "srv4"
+      ]
+    }
+  }
+}

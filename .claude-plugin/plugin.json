@@ -1,0 +1,9 @@
+{
+  "name": "claude-level",
+  "description": "Claude Agentic Capability Benchmark. Scores your ~/.claude footprint across nine pillars (including runtime craft: model routing, effort tiering, cache reuse), estimates your percentile band, and gives a leverage-ranked level-up path. Runs fully locally; nothing is uploaded.",
+  "version": "1.4.0",
+  "author": {
+    "name": "Stefan Panzer"
+  },
+  "keywords": ["benchmark", "capability", "agentic", "scorecard", "assessment", "productivity"]
+}

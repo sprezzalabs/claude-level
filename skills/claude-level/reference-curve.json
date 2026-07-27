@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "curveVersion": "2026.10",
+  "referencePopulation": "active Claude Code users",
+  "generatedNote": "v2 provisional curve. Metric x50 anchors and percentile bands remain expert estimates (Tier C) disciplined by GitHub public-repo prevalence ratios (Tier B) and developer-survey daily-AI-use base rates (Tier A); they are ESTIMATED, not measured against a live population. v2 change: the percentile mapping now caps at the 99th percentile (see globalDefaults.percentileCeiling). A 100th percentile is not a meaningful claim and the score curve is asymptotic, so scores beyond the p99 anchor plateau at 'top ~1%' rather than interpolating toward 100. Regenerate anchors via the research runbook in references/methodology.md; bump curveVersion and append to CHANGELOG. v3 change: added skill.activation (skills invoked / authored, ratio) so authoring unused skills no longer lifts the score, and rebalanced pillar weights toward the usage-based pillars (P1/P7/P9) and away from presence-based ones (P2/P4/P5/P8). v4 change: added agent.activation (authored agents dispatched / authored, ratio), the P2 counterpart to skill.activation. Hook 'activation' was evaluated and deliberately NOT added: the footprint has no reliable per-hook firing signal, so scoring it would be false precision.",
+  "globalDefaults": {
+    "percentileDisplay": "band",
+    "aggregateConfidenceRule": "min-of-contributing-tiers",
+    "publicRepoBiasCorrection": {
+      "factor": 0.5,
+      "tier": "C",
+      "rationale": "Public repos over-represent power users; advanced-feature prevalence observed on GitHub is halved before use as a population estimate."
+    },
+    "percentileCeiling": {
+      "maxPercentile": 99.0,
+      "tier": "A",
+      "rationale": "No 100th percentile is displayed; the extreme tail plateaus at top ~1%. Reaching a true 100th percentile is undefined for a finite population and impossible under an asymptotic score curve."
+    }
+  },
+  "sources": [
+    {
+      "id": "src_so_devsurvey",
+      "title": "Stack Overflow Developer Survey \u2014 AI section (daily AI-tool use, AI-agent use)",
+      "url": "https://survey.stackoverflow.co/",
+      "publisher": "Stack Overflow",
+      "confirmationLevel": "primary-survey",
+      "tier": "A",
+      "usedFor": [
+        "exec.cadence",
+        "referencePopulation"
+      ],
+      "note": "Placeholder pending build-time research pass; fill extractedFigure + excerpt + accessedDate."
+    },
+    {
+      "id": "src_github_codesearch",
+      "title": "GitHub code search prevalence of CLAUDE.md, .claude/agents, .claude/skills, hooks, .mcp.json",
+      "url": "https://github.com/search",
+      "publisher": "GitHub",
+      "confirmationLevel": "platform-data-biased",
+      "tier": "B",
+      "usedFor": [
+        "skill.count",
+        "agent.count",
+        "hooks.eventCoverage",
+        "mcp.serversConfigured"
+      ],
+      "note": "Record hit counts with query date at build time."
+    }
+  ],
+  "metrics": {
+    "exec.orchestrationRatio": {
+      "x50": 0.15,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "exec.workflowUsage": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "exec.toolDiversity": {
+      "x50": 12,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "exec.thinkingShare": {
+      "x50": 0.25,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "exec.modelDiversity": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "exec.cadence": {
+      "x50": 0.3,
+      "tier": "B",
+      "confidence": 0.4,
+      "sources": [
+        "src_so_devsurvey"
+      ]
+    },
+    "exec.tenure": {
+      "x50": 6,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "agent.count": {
+      "x50": 3,
+      "tier": "B",
+      "confidence": 0.35,
+      "sources": [
+        "src_github_codesearch"
+      ]
+    },
+    "agent.depth": {
+      "x50": 120,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "agent.orchestration": {
+      "x50": 0.3,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "agent.toolGrantBreadth": {
+      "x50": 15,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "skill.count": {
+      "x50": 5,
+      "tier": "B",
+      "confidence": 0.35,
+      "sources": [
+        "src_github_codesearch"
+      ]
+    },
+    "skill.depth": {
+      "x50": 800,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "skill.richness": {
+      "x50": 0.4,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "skill.packaging": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "skill.frontmatterQuality": {
+      "x50": 0.8,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "hooks.eventCoverage": {
+      "x50": 2,
+      "tier": "B",
+      "confidence": 0.35,
+      "sources": [
+        "src_github_codesearch"
+      ]
+    },
+    "hooks.entryCount": {
+      "x50": 3,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "hooks.customScripts": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "hooks.scriptLines": {
+      "x50": 150,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "memory.globalPatterns": {
+      "x50": 5,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "memory.projectCoverage": {
+      "x50": 0.3,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "memory.totalArtifacts": {
+      "x50": 10,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "mcp.connectorsEverConnected": {
+      "x50": 3,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "mcp.toolsInvoked": {
+      "x50": 3,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "mcp.pluginProvided": {
+      "x50": 1,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "eco.pluginsInstalled": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "eco.pluginsUsed": {
+      "x50": 3,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "eco.skillsInvoked": {
+      "x50": 10,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "eco.usageDepth": {
+      "x50": 3,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "eco.featureAdoption": {
+      "x50": 0.55,
+      "tier": "C",
+      "confidence": 0.2,
+      "note": "Fraction of the bundled feature catalog with local evidence; halved-prevalence reasoning. Bump with the catalog version."
+    },
+    "cfg.claudeMdDepth": {
+      "x50": 80,
+      "tier": "C",
+      "confidence": 0.3
+    },
+    "cfg.planUsage": {
+      "x50": 5,
+      "tier": "C",
+      "confidence": 0.25
+    },
+    "cfg.specs": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "cfg.autonomousAgents": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "cfg.polish": {
+      "x50": 2,
+      "tier": "C",
+      "confidence": 0.2
+    },
+    "runtime.modelRoutingFit": {
+      "x50": 0.5,
+      "tier": "C",
+      "confidence": 0.2,
+      "note": "Share of cheap-context turns (subagent or low/medium effort) that ran on a cheaper model. Routing sophistication, not correctness: the scanner cannot know true task difficulty."
+    },
+    "runtime.effortTiering": {
+      "x50": 0.6,
+      "tier": "C",
+      "confidence": 0.2,
+      "note": "Normalized entropy of reasoning-effort tier usage; rewards deliberate spread."
+    },
+    "runtime.modeFluency": {
+      "x50": 3.5,
+      "tier": "C",
+      "confidence": 0.2,
+      "note": "Distinct permission modes used, +1 bonus when plan mode appears."
+    },
+    "runtime.cacheEfficiency": {
+      "x50": 0.8,
+      "tier": "C",
+      "confidence": 0.2,
+      "note": "cache_read / (input + cache_read + cache_creation) tokens. Prompt-cache reuse runs high for everyone, so this is a low-discrimination, modestly-weighted signal."
+    },
+    "runtime.sessionSubstance": {
+      "x50": 8,
+      "tier": "C",
+      "confidence": 0.2,
+      "note": "Median tool calls per session. Context-exhaustion is observed (runtime.compactionMarkers) but NOT scored: too few compaction markers exist in transcripts to measure reliably."
+    },
+    "integration.configuredSurface": {
+      "x50": 3,
+      "tier": "B",
+      "confidence": 0.35,
+      "sources": [
+        "src_github_codesearch",
+        "src_config_permissions"
+      ]
+    },
+    "skill.activation": {
+      "x50": 0.5,
+      "tier": "C",
+      "confidence": 0.3,
+      "sources": [
+        "src_expert_estimate"
+      ]
+    },
+    "agent.activation": {
+      "x50": 0.5,
+      "tier": "C",
+      "confidence": 0.3,
+      "sources": [
+        "src_expert_estimate"
+      ]
+    }
+  },
+  "pillarBands": {
+    "p10": 5,
+    "p25": 12,
+    "p50": 24,
+    "p75": 45,
+    "p90": 65,
+    "p99": 88
+  },
+  "totalBands": {
+    "p10": 8,
+    "p25": 15,
+    "p50": 26,
+    "p75": 44,
+    "p90": 62,
+    "p99": 85
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "label": "Explorer",
+      "minPct": 0,
+      "criteria": "Default install: little custom config."
+    },
+    {
+      "id": "L2",
+      "label": "Operator",
+      "minPct": 35,
+      "criteria": "Deliberate use: populated CLAUDE.md, some skills, maybe one connector."
+    },
+    {
+      "id": "L3",
+      "label": "Builder",
+      "minPct": 55,
+      "criteria": "Building reusable assets: several skills, first hooks, memory started."
+    },
+    {
+      "id": "L4",
+      "label": "Orchestrator",
+      "minPct": 72,
+      "criteria": "Multi-agent and guarded: subagents, lifecycle hooks, real memory store."
+    },
+    {
+      "id": "L5",
+      "label": "Architect",
+      "minPct": 87,
+      "criteria": "A designed system: broad skill library, orchestrator+worker agents, full hook lifecycle, scheduled autonomy."
+    },
+    {
+      "id": "L6",
+      "label": "Principal Architect",
+      "minPct": 96,
+      "criteria": "Self-maintaining and defensible: guarded risky tools, curated indexed memory, agents that run unattended."
+    }
+  ]
+}

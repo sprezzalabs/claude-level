@@ -1,0 +1,14 @@
+{
+  "claudeCodeFirstTokenDate": "2026-05-01T10:00:00Z",
+  "skillUsage": {
+    "note-taker": {
+      "count": 3
+    },
+    "other": {
+      "count": 1
+    }
+  },
+  "pluginUsage": {
+    "p1": 1
+  }
+}

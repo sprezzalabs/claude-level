@@ -1,0 +1,2 @@
+{"type": "assistant", "timestamp": "2026-07-10T09:00:00Z", "message": {"model": "claude-sonnet-5", "content": [{"type": "text"}, {"type": "tool_use", "name": "Read"}]}}
+{"type": "assistant", "timestamp": "2026-07-11T09:00:00Z", "message": {"model": "claude-sonnet-5", "content": [{"type": "text"}, {"type": "tool_use", "name": "Edit"}]}}

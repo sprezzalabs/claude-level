@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Agentic Capability Benchmark</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f6f7f9; --ink:#1c2024; --muted:#5b6570; --line:#e3e6ea;
+    --accent:#2f80ed; --accent2:#0ea5e9; --good:#16a34a; --grid:#c9ced6; --refpoly:#9aa3ad;
+    --hero:#2b3038; --heroink:#f4f6f8; --heromuted:#aeb6c0;
+    /* tier spectrum: warm (low) -> azure/green (high) */
+    --t1:#e5484d; --t2:#f2711c; --t3:#f5b300; --t4:#3aa675; --t5:#2f80ed; --t6:#1f6feb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1216; --panel:#171b21; --ink:#e8ebef; --muted:#9aa3ad; --line:#252b33;
+      --accent:#60a5fa; --accent2:#38bdf8; --good:#4ade80; --grid:#39414c; --refpoly:#5b6570;
+      --hero:#12161c; --heroink:#f0f3f6; --heromuted:#8b95a1; }
+  }
+  :root[data-theme="light"]{ --bg:#ffffff; --panel:#f6f7f9; --ink:#1c2024; --muted:#5b6570;
+    --line:#e3e6ea; --accent:#2f80ed; --accent2:#0ea5e9; --good:#16a34a; --grid:#c9ced6; --refpoly:#9aa3ad;
+    --hero:#2b3038; --heroink:#f4f6f8; --heromuted:#aeb6c0; }
+  :root[data-theme="dark"]{ --bg:#0f1216; --panel:#171b21; --ink:#e8ebef; --muted:#9aa3ad;
+    --line:#252b33; --accent:#60a5fa; --accent2:#38bdf8; --good:#4ade80; --grid:#39414c; --refpoly:#5b6570;
+    --hero:#12161c; --heroink:#f0f3f6; --heromuted:#8b95a1; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 22px 40px;}
+  h1{font-size:18px;font-weight:650;letter-spacing:.2px;margin:0}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+
+  /* ---- ClearScore-style hero ---- */
+  .scorehero{--hero:#131d3b;
+    background:radial-gradient(135% 120% at 50% -12%, #2b3968 0%, #1a2447 46%, #101833 100%);
+    border-radius:20px;margin:22px 0;padding:26px 22px 24px;
+    color:var(--heroink);text-align:center;position:relative;overflow:hidden}
+  .scorehero .gaugewrap{max-width:440px;margin:0 auto;position:relative}
+  .scorehero svg.gauge{display:block;width:100%;height:auto}
+  .scorehero svg.gauge .hit{cursor:pointer}
+  .gtip{position:absolute;left:0;top:0;transform:translate(-50%,-124%);
+    background:rgba(9,14,32,.96);border:1px solid rgba(255,255,255,.16);
+    color:#fff;font-size:12px;font-weight:650;padding:5px 11px;border-radius:9px;
+    white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s ease;
+    box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:6}
+  .gtip.on{opacity:1}
+  .gtip small{display:block;font-weight:500;font-size:10.5px;color:var(--heromuted);margin-top:1px}
+  .gcenter{position:absolute;left:0;right:0;top:54%;transform:translateY(-50%);pointer-events:none}
+  .gscore{font-size:72px;font-weight:800;line-height:.94;letter-spacing:-2px}
+  .gscore small{font-size:22px;font-weight:600;color:var(--heromuted);letter-spacing:0}
+  .gtier{font-size:20px;font-weight:750;margin-top:4px}
+  .gband{display:inline-block;margin-top:6px;padding:5px 14px;border-radius:999px;
+    background:rgba(255,255,255,.12);color:var(--heroink);font-weight:650;font-size:13px}
+  .gcenter .gdelta{margin:10px auto 0}
+  .gdelta{display:inline-block;padding:4px 11px;border-radius:999px;
+    font-weight:700;font-size:12.5px}
+  .gdelta.up{background:rgba(74,222,128,.18);color:#8ff0b4}
+  .gdelta.down{background:rgba(229,72,77,.18);color:#ff9ea1}
+  .gdelta.flat{background:rgba(255,255,255,.10);color:var(--heromuted)}
+  .gcurve{color:var(--heromuted);font-size:11.5px;margin-top:11px}
+
+  .cols{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+  @media (max-width:760px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  td{padding:7px 0;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  .pl{color:var(--ink)}
+  .barwrap{display:inline-block;width:88px;height:8px;background:color-mix(in srgb,var(--line) 70%,transparent);
+    border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:8px}
+  .bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .stats{margin:16px 0 0;color:var(--muted);font-size:13px}
+  .stats b{color:var(--ink)}
+  .runtime{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .rt{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:10px;padding:10px 12px}
+  .rt .rk{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+  .rt .rv{font-size:18px;font-weight:700;margin-top:3px}
+  .rt .rv small{font-size:11px;color:var(--muted);font-weight:600}
+  .chips{margin-top:6px;font-size:11px;color:var(--muted)}
+  .chip{display:inline-block;background:color-mix(in srgb,var(--accent) 12%,transparent);
+    color:var(--accent);border-radius:5px;padding:1px 6px;margin:2px 3px 0 0}
+  .moves li{margin-bottom:11px}
+  .moves .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--good);
+    background:color-mix(in srgb,var(--good) 15%,transparent);border-radius:6px;padding:1px 7px;margin-right:7px}
+  .moves .eff{color:var(--muted);font-size:11px}
+  .moves .p{margin-top:2px}
+  details{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel)}
+  summary{cursor:pointer;font-weight:600;font-size:13px}
+  .fine{color:var(--muted);font-size:12px;margin-top:10px}
+  svg{display:block;width:100%;height:auto}
+  .radlbl{font-size:10px;fill:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Claude Agentic Capability Benchmark</h1>
+    <div class="sub">Scored locally, nothing uploaded</div>
+  </header>
+
+  <section class="scorehero">
+    <div class="gaugewrap">
+      <svg class="gauge" id="gauge" viewBox="0 0 320 250" role="img"
+           aria-label="Overall agentic capability score out of 100"></svg>
+      <div class="gcenter">
+        <div class="gscore" id="score">–<small>/100</small></div>
+        <div class="gtier" id="tier">–</div>
+        <div class="gdelta" id="delta" style="display:none"></div>
+      </div>
+      <div class="gtip" id="gtip" aria-hidden="true"></div>
+    </div>
+    <div>
+      <span class="gband" id="band">–</span>
+    </div>
+    <div class="gcurve" id="curve"></div>
+  </section>
+
+  <section class="cols">
+    <div class="card">
+      <h2>Capability shape</h2>
+      <svg id="radar" viewBox="0 0 340 300" role="img" aria-label="Radar of nine capability pillars"></svg>
+      <div class="est" style="text-align:center;color:var(--muted);font-size:11.5px">Your shape (filled) vs the median setup (outline)</div>
+    </div>
+    <div class="card">
+      <h2>Pillars</h2>
+      <table id="pillars"></table>
+      <div class="stats" id="stats"></div>
+      <div class="runtime" id="runtime"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <div class="card" style="margin-top:18px">
+    <h2>Top level-up moves</h2>
+    <ul class="moves" id="moves" style="list-style:none;padding:0;margin:0"></ul>
+  </div>
+
+  <details>
+    <summary>What's in this card &amp; how the percentile works</summary>
+    <div class="fine" id="privacy"></div>
+    <div class="fine">
+      A true global percentile is not measurable from public data: no public per-user
+      distribution of these metrics exists, the population is self-selected, and the
+      features are new. This card shows an <b>estimated band</b> against a versioned
+      reference curve, disciplined by developer-survey base rates and public-repo
+      prevalence. The level-up path is the point; the rank supports it.
+    </div>
+  </details>
+</div>
+
+<script>
+const DATA = __CLAUDE_LEVEL_DATA__;
+(function(){
+  const t = DATA.total, m = DATA.meta;
+  const NS='http://www.w3.org/2000/svg';
+  const order = ['P1','P2','P3','P4','P5','P6','P7','P8','P9'];
+
+  document.getElementById('score').innerHTML = t.score.toFixed(0) + '<small>/100</small>';
+  document.getElementById('tier').textContent = t.level.label;
+  document.getElementById('band').textContent = t.band + ' (estimated)';
+  document.getElementById('curve').textContent =
+    'vs reference curve ' + m.curveVersion + ' · peer group: ' + m.referencePopulation;
+
+  // delta vs previous scan (presentation only; absent on first run)
+  if (typeof t.previousScore === 'number'){
+    const d = t.score - t.previousScore;
+    const el = document.getElementById('delta');
+    el.style.display='inline-block';
+    if (Math.abs(d) < 0.05){ el.className='gdelta flat'; el.textContent='no change'; }
+    else { el.className='gdelta ' + (d>0?'up':'down');
+      el.textContent=(d>0?'▲ +':'▼ ')+d.toFixed(1)+' since last scan'; }
+  }
+
+  // ---- ClearScore-style dial: 270° gradient arc, gap at the bottom, hover for the level ----
+  (function(){
+    const svg=document.getElementById('gauge');
+    const wrap=svg.parentNode, tip=document.getElementById('gtip');
+    const CX=160, CY=138, R=116, W=26;
+    const A0=225, SWEEP=270;           // f=0 bottom-left, sweeps clockwise to bottom-right
+    function polar(frac){ const a=(A0-SWEEP*frac)*Math.PI/180; return [CX+R*Math.cos(a), CY-R*Math.sin(a)]; }
+    function arcPath(f0,f1){
+      const [x0,y0]=polar(f0), [x1,y1]=polar(f1);
+      const large = ((f1-f0)*SWEEP)>180?1:0;
+      return 'M'+x0.toFixed(2)+' '+y0.toFixed(2)+' A'+R+' '+R+' 0 '+large+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2);
+    }
+    function mkpath(d,extra){ const p=document.createElementNS(NS,'path'); p.setAttribute('d',d);
+      p.style.fill='none'; if(extra) Object.assign(p.style,extra); return p; }
+
+    // defs: white -> navy gradient + soft marker shadow
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML=
+      '<linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="0">'+
+        '<stop offset="0%" stop-color="#f8faff"/>'+
+        '<stop offset="38%" stop-color="#dbe4fb"/>'+
+        '<stop offset="60%" stop-color="#8ea6ea"/>'+
+        '<stop offset="78%" stop-color="#3f57b0"/>'+
+        '<stop offset="92%" stop-color="#1d2c70"/>'+
+        '<stop offset="100%" stop-color="#111c52"/>'+
+      '</linearGradient>'+
+      '<filter id="mshadow" x="-80%" y="-80%" width="260%" height="260%">'+
+        '<feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.5"/></filter>';
+    svg.appendChild(defs);
+
+    // faint full track behind the gradient
+    svg.appendChild(mkpath(arcPath(0,1),{stroke:'rgba(255,255,255,.06)',strokeWidth:W,strokeLinecap:'round'}));
+    // the single gradient arc
+    svg.appendChild(mkpath(arcPath(0,1),{stroke:'url(#scoreGrad)',strokeWidth:W,strokeLinecap:'round'}));
+
+    // per-level hover regions (transparent hit-areas + a highlight that appears on hover)
+    const bands=(t.levelBands&&t.levelBands.length)?t.levelBands.slice():[];
+    function place(evt,label,sub){
+      const wr=wrap.getBoundingClientRect();
+      tip.style.left=(evt.clientX-wr.left)+'px';
+      tip.style.top=(evt.clientY-wr.top)+'px';
+      tip.innerHTML=label+(sub?'<small>'+sub+'</small>':'');
+      tip.classList.add('on');
+    }
+    bands.forEach(function(b,i){
+      const f0=Math.max(0,Math.min(1,b.minScore/100));
+      const f1=(i<bands.length-1)?Math.max(0,Math.min(1,bands[i+1].minScore/100)):1;
+      if(f1<=f0) return;
+      const hi=mkpath(arcPath(f0,f1),{stroke:'rgba(255,255,255,.28)',strokeWidth:W,
+        strokeLinecap:'butt',opacity:0,transition:'opacity .12s ease'});
+      svg.appendChild(hi);
+      const hit=mkpath(arcPath(f0,f1),{stroke:'transparent',strokeWidth:W+16,strokeLinecap:'butt'});
+      hit.setAttribute('class','hit');
+      const hiScore=(i<bands.length-1)?bands[i+1].minScore:100;
+      const sub='score '+Math.round(b.minScore)+(hiScore>b.minScore?'–'+Math.round(hiScore):'+');
+      hit.addEventListener('mouseenter',function(e){ hi.style.opacity=1; place(e,b.label,sub); });
+      hit.addEventListener('mousemove',function(e){ place(e,b.label,sub); });
+      hit.addEventListener('mouseleave',function(){ hi.style.opacity=0; tip.classList.remove('on'); });
+      svg.appendChild(hit);
+    });
+
+    // sparkle in the bottom-right gap (decorative, like the reference)
+    const spk=document.createElementNS(NS,'path');
+    const scx=250, scy=210, s=9;
+    spk.setAttribute('d','M '+scx+' '+(scy-s)+' Q '+scx+' '+scy+' '+(scx+s)+' '+scy+
+      ' Q '+scx+' '+scy+' '+scx+' '+(scy+s)+' Q '+scx+' '+scy+' '+(scx-s)+' '+scy+
+      ' Q '+scx+' '+scy+' '+scx+' '+(scy-s)+' Z');
+    spk.style.fill='rgba(255,255,255,.30)';
+    svg.appendChild(spk);
+
+    // marker: white donut riding the band (hole shows the navy behind)
+    const f=Math.max(0,Math.min(1,t.score/100));
+    const [nx,ny]=polar(f);
+    const halo=document.createElementNS(NS,'circle');
+    halo.setAttribute('cx',nx.toFixed(2)); halo.setAttribute('cy',ny.toFixed(2)); halo.setAttribute('r',17);
+    halo.style.fill='#ffffff'; halo.style.filter='url(#mshadow)';
+    const disc=document.createElementNS(NS,'circle');
+    disc.setAttribute('cx',nx.toFixed(2)); disc.setAttribute('cy',ny.toFixed(2)); disc.setAttribute('r',17);
+    disc.style.fill='#ffffff';
+    const hole=document.createElementNS(NS,'circle');
+    hole.setAttribute('cx',nx.toFixed(2)); hole.setAttribute('cy',ny.toFixed(2)); hole.setAttribute('r',7.5);
+    hole.style.fill='var(--hero)';
+    svg.appendChild(halo); svg.appendChild(disc); svg.appendChild(hole);
+  })();
+
+  // ---- pillars table ----
+  const tb = document.getElementById('pillars');
+  order.forEach(function(pid){
+    const p = DATA.pillars[pid]; if(!p) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="pl">'+p.label+'</td>'+
+      '<td class="num"><span class="barwrap"><span class="bar" style="width:'+
+      Math.round(p.pillarScore)+'%"></span></span>'+p.pillarScore.toFixed(0)+'</td>';
+    tb.appendChild(tr);
+  });
+
+  const h = DATA.headline;
+  document.getElementById('stats').innerHTML =
+    '<b>'+h.skills+'</b> skills · <b>'+h.agents+'</b> agents · <b>'+h.hookEntries+
+    '</b> hook entries · <b>'+h.memoryArtifacts+'</b> memory notes<br>'+
+    '<b>'+h.connectors+'</b> connectors · <b>'+h.scheduledAgents+'</b> scheduled · <b>'+
+    h.skillsInvoked+'</b> skills invoked · <b>'+h.activeDays+'</b> active days';
+
+  // ---- runtime strip (P9 evidence) ----
+  const rt = DATA.runtime || {};
+  const cachePct = Math.round((rt.cacheHitRatio||0)*100);
+  const nModels = (rt.modelsUsed||[]).length;
+  const nModes = (rt.modesUsed||[]).length;
+  document.getElementById('runtime').innerHTML =
+    '<div class="rt"><div class="rk">Cache reuse</div><div class="rv">'+cachePct+'<small>%</small></div></div>'+
+    '<div class="rt"><div class="rk">Models used</div><div class="rv">'+nModels+'</div></div>'+
+    '<div class="rt"><div class="rk">Modes used</div><div class="rv">'+nModes+'</div></div>';
+  function shortModel(x){return x.replace('claude-','').replace(/-20\d{6}$/,'');}
+  const chips=[].concat((rt.modelsUsed||[]).map(shortModel), (rt.modesUsed||[]));
+  document.getElementById('chips').innerHTML =
+    chips.map(function(c){return '<span class="chip">'+c+'</span>';}).join('') +
+    (rt.compactionMarkers ? '<span class="chip">'+rt.compactionMarkers+' compactions</span>' : '');
+
+  // ---- moves ----
+  const ul = document.getElementById('moves');
+  (DATA.coaching||[]).slice(0,5).forEach(function(c){
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="tag">+'+c.expectedLift+'</span>'+
+      '<span class="eff">'+c.effort+' effort · '+c.pillarLabel+'</span>'+
+      '<div class="p">'+c.action+'</div>';
+    ul.appendChild(li);
+  });
+
+  const pv = m.privacy;
+  document.getElementById('privacy').innerHTML =
+    'This card contains only counts and scores computed on your machine ('+
+    m.sourcesRead.join(', ')+'), plus the model and mode names Claude Code uses. It has no '+
+    'file contents, no conversation text, no file paths, no project or client names, no '+
+    'emails, and no credentials. Network calls: '+pv.networkCalls+'. Nothing was uploaded.';
+
+  // ---- radar (9 axes) ----
+  const R2=110, CX2=170, CY2=150, N=order.length;
+  const svg=document.getElementById('radar');
+  function pt(i,r){const a=-Math.PI/2 + i*2*Math.PI/N; return [CX2+r*Math.cos(a), CY2+r*Math.sin(a)];}
+  function poly(vals,fill,stroke){
+    let d='';vals.forEach(function(v,i){const p=pt(i,R2*v/100);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';});
+    d+='Z';const el=document.createElementNS(NS,'path');el.setAttribute('d',d);
+    el.style.fill=fill;el.style.stroke=stroke;el.style.strokeWidth='2';svg.appendChild(el);}
+  [25,50,75,100].forEach(function(r){
+    let d='';for(let i=0;i<N;i++){const p=pt(i,R2*r/100);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';}
+    d+='Z';const el=document.createElementNS(NS,'path');el.setAttribute('d',d);
+    el.style.fill='none';el.style.stroke='var(--grid)';el.style.strokeWidth='1';
+    el.style.opacity='0.6';svg.appendChild(el);});
+  poly(order.map(function(){return 50;}),'none','var(--refpoly)');
+  poly(order.map(function(pid){return DATA.pillars[pid].pillarScore;}),
+       'color-mix(in srgb,var(--accent) 26%,transparent)','var(--accent)');
+  const short={P1:'Exec',P2:'Agents',P3:'Skills',P4:'Hooks',P5:'Memory',P6:'MCP',P7:'Eco',P8:'Config',P9:'Runtime'};
+  order.forEach(function(pid,i){const p=pt(i,R2+16);const el=document.createElementNS(NS,'text');
+    el.setAttribute('x',p[0].toFixed(1));el.setAttribute('y',p[1].toFixed(1));
+    el.setAttribute('text-anchor','middle');el.setAttribute('class','radlbl');
+    el.textContent=short[pid];svg.appendChild(el);});
+})();
+</script>
+</body>
+</html>

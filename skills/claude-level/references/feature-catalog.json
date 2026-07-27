@@ -1,0 +1,21 @@
+{
+  "catalogVersion": "2026.07",
+  "note": "Recent Claude Code capabilities used to ground the eco.featureAdoption metric. A feature counts as adopted if ANY of its signals is present in the footprint. Signal kinds: tool:<substr> and toolprefix:<substr> match observed transcript tool_use names (case-insensitive); setting:<key> matches a top-level key in settings.json; dir:<relpath> matches a directory under the config home; glob:<pattern> matches files under the home. Bump catalogVersion (and reference-curve curveVersion) when Anthropic ships new features so the metric stays current. Detection is best-effort and evidence-based: a feature the person uses but that leaves no local trace will read as not-adopted, which is why this metric is weighted modestly.",
+  "features": [
+    {"id": "subagents", "label": "Subagents", "anyOf": ["tool:Agent", "dir:agents", "glob:projects/**/subagents/*.jsonl"]},
+    {"id": "workflows", "label": "Workflows", "anyOf": ["tool:Workflow", "glob:projects/**/workflows/*/journal.jsonl"]},
+    {"id": "tasks", "label": "Task list", "anyOf": ["toolprefix:taskcreate", "toolprefix:taskupdate", "tool:tasklist"]},
+    {"id": "plan-mode", "label": "Plan mode", "anyOf": ["tool:exitplanmode", "tool:enterplanmode", "dir:plans"]},
+    {"id": "skills", "label": "Skills", "anyOf": ["tool:skill", "dir:skills", "tool:toolsearch"]},
+    {"id": "hooks", "label": "Hooks", "anyOf": ["setting:hooks", "dir:scripts"]},
+    {"id": "mcp", "label": "MCP integrations", "anyOf": ["toolprefix:mcp__"]},
+    {"id": "plugins", "label": "Plugins", "anyOf": ["glob:plugins/installed_plugins.json", "setting:enabledPlugins"]},
+    {"id": "background-tasks", "label": "Background tasks", "anyOf": ["tool:taskoutput", "tool:taskstop", "tool:monitor"]},
+    {"id": "web", "label": "Web search / fetch", "anyOf": ["tool:websearch", "tool:webfetch"]},
+    {"id": "scheduled", "label": "Scheduled agents", "anyOf": ["dir:scheduled-tasks", "dir:routines", "toolprefix:croncreate", "tool:schedulewakeup"]},
+    {"id": "memory", "label": "Memory", "anyOf": ["dir:memory", "glob:projects/**/memory/*"]},
+    {"id": "artifacts", "label": "Artifacts", "anyOf": ["tool:artifact"]},
+    {"id": "browser", "label": "Browser automation", "anyOf": ["toolprefix:mcp__claude_browser", "toolprefix:mcp__claude-in-chrome"]},
+    {"id": "config-polish", "label": "Harness personalization", "anyOf": ["glob:output-styles/*", "glob:keybindings.json", "setting:statusLine"]}
+  ]
+}

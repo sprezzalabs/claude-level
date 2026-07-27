@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-level",
+  "description": "A local agentic-capability benchmark for Claude Code.",
+  "owner": {
+    "name": "Stefan Panzer"
+  },
+  "plugins": [
+    {
+      "name": "claude-level",
+      "description": "Claude Agentic Capability Benchmark. Local scanner over your ~/.claude footprint, estimated percentile band, and a leverage-ranked level-up path. Nothing is uploaded.",
+      "author": {
+        "name": "Stefan Panzer"
+      },
+      "category": "productivity",
+      "source": "./"
+    }
+  ]
+}
