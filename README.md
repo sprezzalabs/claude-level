@@ -53,6 +53,20 @@ percentile is an **estimate** against a versioned, evidence-tiered reference cur
 a band ("top ~5%"), never as false precision. The level-up path is the point; the rank
 supports it. See [`skills/claude-level/references/methodology.md`](skills/claude-level/references/methodology.md).
 
+## Contribute your scan
+
+The percentile is estimated, not measured. `--share` prints your scan payload so you can
+contribute it to the reference curve:
+
+```bash
+python3 skills/claude-level/scripts/scan.py --share 2>/dev/null | pbcopy
+```
+
+It prints to stdout and sends nothing anywhere. You paste it into
+[Discussions](https://github.com/sprezzalabs/claude-level/discussions) yourself, so
+"nothing is uploaded" stays literally true. The payload is counts, scores, and fixed
+labels only, and `--share` forces `--include-identifiers` off regardless of how you call it.
+
 ## Privacy
 
 The scanner emits only numbers, booleans, and its own fixed labels — it has no code path that

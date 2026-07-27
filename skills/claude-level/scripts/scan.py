@@ -1246,6 +1246,24 @@ def run_self_test():
     return 0
 
 
+SHARE_NOTICE = """\
+claude-level --share
+--------------------
+The JSON on stdout is your scan payload: counts, scores, and fixed labels only.
+No file names, paths, project or client names, and no conversation text. Read it
+before you post it.
+
+Nothing is sent from your machine. To contribute it to the reference curve, paste
+it into the thread below. Real scans are what replace the estimated percentile
+anchors with a measured population.
+
+  https://github.com/sprezzalabs/claude-level/discussions
+
+Tip: python3 scan.py --share 2>/dev/null | pbcopy
+--------------------
+"""
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="claude-level scanner")
     ap.add_argument("--home", default=os.environ.get("CLAUDE_CONFIG_DIR",
@@ -1257,7 +1275,15 @@ def main(argv=None):
     ap.add_argument("--template", default=None, help="path to scorecard.html.tmpl")
     ap.add_argument("--include-identifiers", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--share", action="store_true",
+                    help="print a pastable scan payload for the public reference-curve thread")
     args = ap.parse_args(argv)
+
+    # ponytail: --share has no uploader on purpose. The user pastes the payload themselves,
+    # so "nothing is uploaded" stays literally true and there is no endpoint to trust.
+    if args.share:
+        args.format = "json"
+        args.include_identifiers = False
 
     if args.self_test:
         return run_self_test()
@@ -1296,6 +1322,11 @@ def main(argv=None):
             json.dump(out, fh, sort_keys=True, indent=2)
         with open(os.path.join(args.out, "scorecard.html"), "w", encoding="utf-8") as fh:
             fh.write(render_html(out, tmpl))
+
+    if args.share:
+        sys.stderr.write(SHARE_NOTICE)
+        print(json.dumps(out, sort_keys=True, indent=2))
+        return 0
 
     if args.format in ("json", "all"):
         print(json.dumps(out, sort_keys=True, indent=2))
